@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CineMatch - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <a href="index.html" class="logo">Cine<span>Match</span></a>
+        <div class="nav-actions">
+            <a href="index.html" class="admin-nav-link">Home</a>
+            <button onclick="logoutAdmin()" id="adminLogoutBtn" style="display:none;">Logout</button>
+        </div>
+    </nav>
+
+    <main class="admin-page">
+        <div class="admin-shell">
+            <div class="admin-hero">
+                <span class="tag">ADMIN DASHBOARD</span>
+                <h1>CineMatch Admin Panel</h1>
+                <p>This is a separate protected admin page. It is not shown in the public website menu and requires admin login to view MySQL records.</p>
+            </div>
+
+            <div class="admin-login-box" id="adminLoginBox">
+                <h2 class="suggested-title">Admin Login</h2>
+                <p class="admin-small">Use the admin email and password from your <b>.env</b> file.</p><br>
+                <input type="email" id="adminEmail" placeholder="Admin email">
+                <input type="password" id="adminPassword" placeholder="Admin password">
+                <button onclick="adminLogin()">Login as Admin</button>
+                <p id="adminMessage" class="admin-small"></p>
+            </div>
+
+            <section id="adminDashboard" style="display:none;">
+                <div class="admin-grid">
+                    <div class="admin-card admin-stat">
+                        <h3>Total Users</h3>
+                        <strong id="totalUsers">0</strong>
+                    </div>
+                    <div class="admin-card admin-stat">
+                        <h3>Watchlist Items</h3>
+                        <strong id="totalWatchlistItems">0</strong>
+                    </div>
+                    <div class="admin-card admin-stat">
+                        <h3>Quiz Score Records</h3>
+                        <strong id="totalQuizScores">0</strong>
+                    </div>
+                </div>
+
+                <div class="admin-card">
+                    <h2 class="suggested-title">Recent Users</h2>
+                    <div class="admin-table-wrap"><table class="admin-table" id="recentUsersTable"></table></div>
+                </div>
+
+                <div class="admin-card">
+                    <h2 class="suggested-title">Top Quiz Scores</h2>
+                    <div class="admin-table-wrap"><table class="admin-table" id="topScoresTable"></table></div>
+                </div>
+
+                <div class="admin-card">
+                    <h2 class="suggested-title">Most Saved Movies</h2>
+                    <div class="admin-table-wrap"><table class="admin-table" id="popularSavedTable"></table></div>
+                </div>
+
+                <div class="admin-card">
+                    <h2 class="suggested-title">Recent Activity</h2>
+                    <div class="admin-table-wrap"><table class="admin-table" id="activityTable"></table></div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        function getToken() { return localStorage.getItem("cineMatchAuthToken") || ""; }
+        function setToken(token) { if (token) localStorage.setItem("cineMatchAuthToken", token); else localStorage.removeItem("cineMatchAuthToken"); }
+        function msg(text, error=false) { const el = document.getElementById("adminMessage"); el.textContent = text; el.style.color = error ? "#FF8A8A" : "#9BA3AF"; }
+
+        async function api(url, options = {}) {
+            const res = await fetch(url, {
+                ...options,
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": getToken() ? `Bearer ${getToken()}` : "",
+                    ...(options.headers || {})
+                }
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.success === false) throw new Error(data.error || "Request failed");
+            return data;
+        }
+
+        async function adminLogin() {
+            const email = document.getElementById("adminEmail").value.trim();
+            const password = document.getElementById("adminPassword").value;
+            try {
+                msg("Logging in...");
+                const data = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+                if (data.user.role !== "admin") {
+                    setToken("");
+                    throw new Error("This account is not an admin account.");
+                }
+                setToken(data.token);
+                await loadAdminStats();
+            } catch (error) {
+                msg(error.message, true);
+            }
+        }
+
+        function logoutAdmin() {
+            setToken("");
+            document.getElementById("adminDashboard").style.display = "none";
+            document.getElementById("adminLoginBox").style.display = "block";
+            document.getElementById("adminLogoutBtn").style.display = "none";
+        }
+
+        function table(id, headers, rows, mapper) {
+            const el = document.getElementById(id);
+            el.innerHTML = `<thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${mapper(row).map(cell => `<td>${cell ?? ""}</td>`).join("")}</tr>`).join("") || `<tr><td colspan="${headers.length}">No data yet</td></tr>`}</tbody>`;
+        }
+
+        async function loadAdminStats() {
+            const data = await api("/api/admin/stats");
+            document.getElementById("adminLoginBox").style.display = "none";
+            document.getElementById("adminDashboard").style.display = "block";
+            document.getElementById("adminLogoutBtn").style.display = "inline-block";
+
+            document.getElementById("totalUsers").textContent = data.stats.totalUsers;
+            document.getElementById("totalWatchlistItems").textContent = data.stats.totalWatchlistItems;
+            document.getElementById("totalQuizScores").textContent = data.stats.totalQuizScores;
+
+            table("recentUsersTable", ["Name", "Email", "Role", "Created"], data.recentUsers, u => [u.name, u.email, u.role, new Date(u.created_at).toLocaleString()]);
+            table("topScoresTable", ["Name", "Email", "Mode", "Score"], data.topScores, s => [s.name, s.email, s.mode, s.score]);
+            table("popularSavedTable", ["Movie", "TMDB ID", "Saved Count"], data.popularSaved, m => [m.title, m.movieId, m.savedCount]);
+            table("activityTable", ["User", "Email", "Action", "Time"], data.activities, a => [a.name || "System", a.email || "", a.action, new Date(a.created_at).toLocaleString()]);
+        }
+
+        if (getToken()) loadAdminStats().catch(() => logoutAdmin());
+    </script>
+</body>
+</html>

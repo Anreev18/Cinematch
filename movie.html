@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CineMatch - Movie Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="introLoader">
+        <div class="loader-logo">Cine<span>Match</span></div>
+        <div class="loader-text">Loading movie details...</div>
+        <div class="loader-ring"></div>
+    </div>
+
+    <nav>
+        <a href="index.html" class="logo">Cine<span>Match</span></a>
+
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰ Menu</button>
+
+        <div class="nav-actions" id="navActions">
+            <button onclick="goHome(); closeMobileMenu();">Home</button>
+            <button onclick="goBack(); closeMobileMenu();">Back</button>
+            <button onclick="showWatchlistFromMoviePage(); closeMobileMenu();">Watchlist ❤️ (<span id="watchlistCount">0</span>)</button>
+            <button class="theme-toggle-btn" onclick="cycleTheme()">Theme: <span id="themeName">Dark</span></button>
+        </div>
+    </nav>
+
+    <section class="movie-page-section">
+        <div id="moviePageDetails">
+            <p id="message">Loading movie details...</p>
+        </div>
+    </section>
+
+    <div class="movie-modal" id="actorModal">
+        <div class="modal-content actor-modal-content">
+            <button class="close-btn" onclick="closeActorModal()">×</button>
+            <div id="actorDetails"></div>
+        </div>
+    </div>
+
+
+    <div id="cineBuddy" class="cine-buddy" onclick="mascotAction('jump', 'Hey! I am Cine Buddy 🍿')">
+        <div class="buddy-bubble" id="buddyBubble">Hi! I am Cine Buddy 🍿</div>
+        <div class="buddy-body">
+            <div class="buddy-eye buddy-eye-left"></div>
+            <div class="buddy-eye buddy-eye-right"></div>
+            <div class="buddy-mouth"></div>
+            <div class="buddy-arm buddy-arm-left"></div>
+            <div class="buddy-arm buddy-arm-right"></div>
+            <div class="buddy-leg buddy-leg-left"></div>
+            <div class="buddy-leg buddy-leg-right"></div>
+            <div class="buddy-popcorn buddy-popcorn-one"></div>
+            <div class="buddy-popcorn buddy-popcorn-two"></div>
+            <div class="buddy-popcorn buddy-popcorn-three"></div>
+        </div>
+    </div>
+
+    <button id="backToTopBtn" onclick="scrollToTop()">↑</button>
+
+    <footer>
+        <a href="index.html" class="logo">Cine<span>Match</span></a>
+        <p>Movie data powered by TMDB API.</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="movie.js"></script>
+</body>
+</html>

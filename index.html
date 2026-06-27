@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CineMatch - Movie Recommendation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div id="introLoader">
+        <div class="loader-logo">Cine<span>Match</span></div>
+        <div class="loader-text">Finding your perfect movie...</div>
+        <div class="loader-ring"></div>
+    </div>
+
+    <nav>
+        <a href="index.html" class="logo">Cine<span>Match</span></a>
+
+        <div class="nav-actions" id="navActions">
+            <button onclick="getPopularMovies(); closeMobileMenu();">Popular</button>
+
+            <select id="genreSelect" onchange="searchByGenre(); closeMobileMenu();">
+                <option value="">Genre</option>
+            </select>
+
+            <button onclick="showActorSearch(); closeMobileMenu();">Actors</button>
+            <button onclick="openCompareModal(); closeMobileMenu();">Compare ⚖ (<span id="compareCount">0</span>/2)</button>
+            <button onclick="showWatchlist(); closeMobileMenu();">Watchlist ❤️ (<span id="watchlistCount">0</span>)</button>
+            <button class="theme-toggle-btn" onclick="cycleTheme()">Theme: <span id="themeName">Dark</span></button>
+        </div>
+
+        <div class="nav-right-actions">
+            <div class="auth-nav nav-auth-standalone" id="authNav">
+                <button onclick="openAuthModal('login')" id="authLoginBtn">Login</button>
+                <button onclick="logoutUser()" id="authLogoutBtn" style="display:none;">Logout</button>
+                <span id="authUserName"></span>
+            </div>
+            <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰ Menu</button>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-content">
+            <span class="tag">MOVIE RECOMMENDATION SYSTEM</span>
+
+            <h1>YOUR PERSONAL<br><span>MOVIE</span><br>RECOMMENDER</h1>
+
+            <p>Describe what you want to watch and Cine AI will recommend real movies using mood, genre, language, actors, or similar-movie matching.</p>
+
+            <div class="mood-buttons">
+                <button onclick="discoverMovies(35, 'Comedy Movies')">😂 Comedy</button>
+                <button onclick="discoverMovies(28, 'Action Movies')">⚡ Action</button>
+                <button onclick="discoverMovies(878, 'Sci-Fi Movies')">🛸 Sci-Fi</button>
+                <button onclick="discoverMovies(27, 'Horror Movies')">👻 Horror</button>
+                <button onclick="discoverMovies(18, 'Drama Movies')">💧 Drama</button>
+            </div>
+
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search any movie">
+                <button onclick="searchMovies()">Search</button>
+            </div>
+
+            <div class="actor-panel" id="actorPanel">
+                <div class="actor-input-wrap">
+                    <input type="text" id="actorInput" placeholder="Type actor name">
+                    <div id="actorSuggestions"></div>
+                </div>
+                <button onclick="searchByActor()">Find Actor Movies</button>
+            </div>
+
+            <div class="ai-chat-box">
+                <div class="ai-title">
+                    <span class="ai-dot"></span>
+                    <span>Cine AI Movie Recommender</span>
+                </div>
+
+                <div class="ai-input-row">
+                    <input type="text" id="aiInput" placeholder="Describe what you want: recommend me a movie like Spider-Man, emotional Korean movies...">
+                    <button onclick="askCineAI()">Recommend</button>
+                </div>
+
+                <div class="ai-response" id="aiResponse">
+                    Tell me your mood, genre, language, actor, or a movie you like. Example: “recommend me a movie like Spider-Man”.
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <section id="popular">
+
+        <div class="filter-panel">
+            <div class="filter-title">Advanced Filters</div>
+
+            <div class="filter-controls">
+                <select id="filterYear">
+                    <option value="">Any Year</option>
+                    <option value="2025">2025+</option>
+                    <option value="2024">2024+</option>
+                    <option value="2023">2023+</option>
+                    <option value="2020">2020+</option>
+                    <option value="2015">2015+</option>
+                    <option value="2010">2010+</option>
+                    <option value="2000">2000+</option>
+                </select>
+
+                <select id="filterRating">
+                    <option value="">Any Rating</option>
+                    <option value="8">8+ Rating</option>
+                    <option value="7">7+ Rating</option>
+                    <option value="6">6+ Rating</option>
+                    <option value="5">5+ Rating</option>
+                </select>
+
+                <select id="filterLanguage">
+                    <option value="">Any Language</option>
+                    <option value="en">English</option>
+                    <option value="hi">Hindi</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ko">Korean</option>
+                    <option value="fr">French</option>
+                    <option value="es">Spanish</option>
+                    <option value="ta">Tamil</option>
+                    <option value="te">Telugu</option>
+                </select>
+
+                <select id="filterSort">
+                    <option value="popularity">Sort: Popularity</option>
+                    <option value="rating">Sort: Rating</option>
+                    <option value="newest">Sort: Newest</option>
+                    <option value="title">Sort: Title</option>
+                </select>
+
+                <button onclick="applyFilters()">Apply Filters</button>
+                <button class="clear-filter-btn" onclick="clearFilters()">Clear</button>
+            </div>
+        </div>
+
+        <div class="tab-buttons">
+            <button onclick="getTrendingMovies()">Trending Today</button>
+            <button onclick="getTrendingWeekMovies()">Trending This Week</button>
+            <button onclick="getTopRatedMovies()">Top Rated</button>
+            <button onclick="getNowPlayingMovies()">Now Playing</button>
+            <button onclick="surpriseMe()">Surprise Me 🎲</button>
+        </div>
+
+        <div class="section-title">
+            <h2 id="sectionHeading">Popular Movies</h2>
+            <div class="line"></div>
+        </div>
+
+        <div id="watchlistActions" class="watchlist-actions">
+            <button onclick="clearWatchlist()">Clear Watchlist 🗑</button>
+        </div>
+
+        <div class="movies" id="movieGrid"></div>
+
+        <p id="message">Loading movies...</p>
+
+        <div class="load-more-wrap">
+            <button id="loadMoreBtn" onclick="loadMoreMovies()">Load More</button>
+        </div>
+
+        <div class="quiz-promo" id="quizPromo">
+            <h3>Not in the mood to watch a movie?</h3>
+            <p>Try the CineMatch Movie Quiz and test how well you know films.</p>
+            <button onclick="showQuizGame()">Play Quiz Game 🎮</button>
+        </div>
+
+    <section id="quizSection" class="quiz-section">
+        <div class="section-title quiz-title-row">
+            <h2>Movie Quiz Game</h2>
+            <div class="line"></div>
+            <button class="close-quiz-btn" onclick="hideQuizGame()">Close Quiz ✖</button>
+        </div>
+
+        <div class="quiz-box">
+            <div class="quiz-mode-panel">
+                <button class="quiz-mode-btn active" data-mode="poster" onclick="setQuizMode('poster')">Poster Quiz</button>
+                <button class="quiz-mode-btn" data-mode="tagline" onclick="setQuizMode('tagline')">Plot Clue</button>
+                <button class="quiz-mode-btn" data-mode="cast" onclick="setQuizMode('cast')">Cast Quiz</button>
+            </div>
+
+            <div class="quiz-stats">
+                <span id="quizTimer">⏱ Time: 15s</span>
+                <span id="quizScore">Score: 0</span>
+                <span id="quizHighScore">High Score: 0</span>
+            </div>
+
+            <h3 id="quizQuestion">Guess the movie from the poster</h3>
+            <p id="quizClue" class="quiz-clue"></p>
+            <img id="quizPoster" src="" alt="Quiz Poster">
+            <div id="quizOptions" class="quiz-options"></div>
+            <p id="quizResult"></p>
+
+            <div class="quiz-action-row">
+                <button onclick="startQuiz()">New Question</button>
+                <button class="reset-quiz-btn" onclick="resetQuizScore()">Reset Score</button>
+            </div>
+        </div>
+    </section>
+    </section>
+
+    <div class="movie-modal" id="compareModal">
+        <div class="modal-content compare-modal-content">
+            <button class="close-btn" onclick="closeCompareModal()">×</button>
+            <div id="compareDetails"></div>
+        </div>
+    </div>
+
+
+    <div id="cineBuddy" class="cine-buddy" onclick="mascotAction('jump', 'Hey! I am Cine Buddy 🍿')">
+        <div class="buddy-bubble" id="buddyBubble">Hi! I am Cine Buddy 🍿</div>
+        <div class="buddy-body">
+            <div class="buddy-eye buddy-eye-left"></div>
+            <div class="buddy-eye buddy-eye-right"></div>
+            <div class="buddy-mouth"></div>
+            <div class="buddy-arm buddy-arm-left"></div>
+            <div class="buddy-arm buddy-arm-right"></div>
+            <div class="buddy-leg buddy-leg-left"></div>
+            <div class="buddy-leg buddy-leg-right"></div>
+            <div class="buddy-popcorn buddy-popcorn-one"></div>
+            <div class="buddy-popcorn buddy-popcorn-two"></div>
+            <div class="buddy-popcorn buddy-popcorn-three"></div>
+        </div>
+    </div>
+
+
+    <div class="auth-modal" id="authModal">
+        <div class="auth-card">
+            <button class="auth-close" onclick="closeAuthModal()">×</button>
+            <h2 id="authTitle">Login</h2>
+            <p class="auth-subtitle">Login to save your watchlist, quiz high scores, and theme preference in MySQL.</p>
+
+            <input type="text" id="authName" placeholder="Your name">
+            <input type="email" id="authEmail" placeholder="Email address">
+            <input type="password" id="authPassword" placeholder="Password">
+
+            <button class="auth-main-btn" onclick="submitAuthForm()" id="authSubmitBtn">Login</button>
+            <p id="authMessage"></p>
+            <button class="auth-switch-btn" onclick="toggleAuthMode()" id="authSwitchBtn">New user? Create account</button>
+        </div>
+    </div>
+
+    <button id="backToTopBtn" onclick="scrollToTop()">↑</button>
+
+    <footer>
+        <a href="index.html" class="logo">Cine<span>Match</span></a>
+        <p>Movie data powered by TMDB API.</p>
+    </footer>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
